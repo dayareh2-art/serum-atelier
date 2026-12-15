@@ -1456,7 +1456,7 @@ export function createSerum3DEngine({ onReady, onError } = {}) {
     const dropMesh = new THREE.Mesh(new THREE.SphereGeometry(0.072, 24, 18), pipMats.amberLiquid);
     scene.add(dropMesh);
 
-    const barrier = buildHexagonalBarrierMatrix(-3.2);
+    const barrier = buildHexagonalBarrierMatrix(-1.85);
     scene.add(barrier.group);
 
     const cam = new THREE.PerspectiveCamera(34, 1, 0.08, 45);
@@ -1595,17 +1595,17 @@ export function createSerum3DEngine({ onReady, onError } = {}) {
     const p = clamp(progress, 0, 1);
     const isDesktop = (canvas.clientWidth || canvas.width || 1) / Math.max(1, canvas.clientHeight || canvas.height || 1) > 1.05;
 
-    // 0.00..0.28: Orbit bottle on plinth; caustics shimmer
-    // 0.28..0.58: Unscrew cap (3.5 * 2PI), lift & move over plinth_well, drop falls & ripples
-    // 0.58..0.82: Camera plunges down through golden pool into 3D Hexagonal Corneocyte Matrix
-    // 0.82..1.00: Warm amber ceramide wave sweeps through hexagonal barrier
+    // Compressed 2-chapter #journey:
+    // 0.00..0.45: Orbit bottle on basalt plinth; golden caustics shimmer
+    // 0.32..0.74: Physical 3.5-turn unscrew, lift & move over plinth_well
+    // 0.75..1.00: Live continuous pipette swell, droplet fall & stone-well ripples
 
-    const orbitU = smoothstep(0.0, 0.26, p);
-    const unscrewU = smoothstep(0.24, 0.36, p);
-    const moveOverU = smoothstep(0.32, 0.41, p);
-    const dropU = smoothstep(0.40, 0.57, p);
-    const plungeU = smoothstep(0.58, 0.82, p);
-    const waveU = smoothstep(0.80, 1.0, p);
+    const orbitU = smoothstep(0.0, 0.45, p);
+    const unscrewU = smoothstep(0.32, 0.62, p);
+    const moveOverU = smoothstep(0.50, 0.74, p);
+    const camMix = smoothstep(0.35, 0.76, p);
+    const dripMix = smoothstep(0.75, 0.90, moveOverU);
+    const dripCycle = (t * 0.00038) % 1;
 
     // Subtle idle turntable + user pointer parallax
     const bottleIdleRot = -0.22 + orbitU * 0.45 + (ptrX - 0.5) * 0.22 + Math.sin(t * 0.00045) * 0.04;
@@ -1630,41 +1630,48 @@ export function createSerum3DEngine({ onReady, onError } = {}) {
     );
     j.capGroup.rotation.y = capTwist;
 
-    // Hanging drop swells then detaches into fallingDrop
+    // Hanging drop swells then detaches into fallingDrop on continuous time cycle once poised over plinth_well
     const hangingDrop = j.bottleInfo.parts.hanging_drop;
+    const fallStart = 0.34;
+    const impactAt = 0.70;
+    const fallT = dripMix > 0.02 ? clamp((dripCycle - fallStart) / (impactAt - fallStart), 0, 1) : 0;
     let dropStartY = 1.08;
     if (hangingDrop) {
-      const swell = 1.0 + smoothstep(0.36, 0.42, p) * 0.65;
+      const swell = dripMix > 0.02 ? 1.0 + smoothstep(0.0, fallStart, dripCycle) * 0.65 * dripMix : 1.0;
       hangingDrop.scale.setScalar(swell);
       j.scene.updateMatrixWorld(true);
       hangingDrop.getWorldPosition(_dropWorldPos);
       dropStartY = _dropWorldPos.y + (0.0095 * 26.0);
-      hangingDrop.visible = dropU < 0.14;
+      hangingDrop.visible = dripMix <= 0.02 || dripCycle < fallStart;
     }
 
-    if (dropU > 0.12 && dropU < 0.96) {
-      const fallT = clamp((dropU - 0.12) / 0.78, 0, 1);
+    if (dripMix > 0.05 && dripCycle >= fallStart && dripCycle < impactAt) {
       j.fallingDrop.visible = true;
       j.fallingDrop.position.set(
         j.wellCenter.x,
         lerp(dropStartY, j.wellCenter.y + 0.015, fallT * fallT),
         j.wellCenter.z
       );
-      j.fallingDrop.scale.set(1 - fallT * 0.16, 1 + fallT * 0.35, 1 - fallT * 0.16);
+      j.fallingDrop.scale.set(
+        (1 - fallT * 0.16) * (0.7 + 0.3 * dripMix),
+        (1 + fallT * 0.35) * (0.7 + 0.3 * dripMix),
+        (1 - fallT * 0.16) * (0.7 + 0.3 * dripMix)
+      );
     } else {
       j.fallingDrop.visible = false;
     }
 
     // Well ripples & pool wobble
-    const impactFlash = dropU > 0.82 ? Math.sin((dropU - 0.82) * 32) * Math.exp(-(dropU - 0.82) * 8) * 0.08 : 0;
+    const impactProgress = dripMix > 0.05 && dripCycle >= impactAt ? (dripCycle - impactAt) / (1 - impactAt) : 0;
+    const impactFlash = impactProgress > 0 ? Math.sin(impactProgress * 22) * Math.exp(-impactProgress * 5.2) * 0.09 * dripMix : 0;
     const poolScale = 1 + moveOverU * 0.14 + impactFlash;
     j.pool.scale.set(poolScale, 0.24 - impactFlash * 0.2, poolScale);
 
     for (const r of j.ripples) {
-      const rw = (t * 0.00035 + r.offset) % 1;
+      const rw = (t * 0.00038 + r.offset) % 1;
       const sc = 0.7 + rw * 1.55;
       r.mesh.scale.set(sc, sc, 1);
-      r.mat.opacity = Math.sin(rw * Math.PI) * (0.22 + moveOverU * 0.48);
+      r.mat.opacity = Math.sin(rw * Math.PI) * (0.20 + moveOverU * 0.45 + dripMix * 0.12);
     }
 
     // Caustic disc reacts to lightAngle + time
@@ -1672,30 +1679,15 @@ export function createSerum3DEngine({ onReady, onError } = {}) {
     j.causticDisc.position.x = j.bottlePos.x - Math.sin(rad) * 0.45;
     j.causticDisc.position.z = j.bottlePos.z - Math.cos(rad) * 0.35;
     j.causticDisc.rotation.z = t * 0.00018 + rad;
-    j.causticMat.opacity = (0.58 + Math.sin(t * 0.0012) * 0.12) * (1 - plungeU * 0.85);
+    j.causticMat.opacity = 0.58 + Math.sin(t * 0.0012) * 0.12;
 
-    // 3D Hexagonal Corneocyte Matrix animation & ceramide sweep
-    const waveR = waveU * 4.5 + Math.sin(t * 0.0005) * 0.6;
-    const wavePos = Math.sin(t * 0.00055) * 2.8;
-    j.barrier.waveLight.position.set(wavePos * (1 - waveU * 0.4), 1.0, 1.8);
-    j.barrier.waveLight.intensity = 4.5 + waveU * 8.5;
-
-    for (const c of j.barrier.cells) {
-      c.mesh.position.y = c.by + Math.sin(t * 0.0007 + c.phase) * 0.035;
-      const dist = waveU > 0.02 ? Math.abs(c.distFromCenter - waveR * 0.75) : Math.abs(c.bx - wavePos);
-      const glow = clamp(1 - dist * 0.55, 0, 1) * (0.28 + waveU * 0.95);
-      c.mat.emissiveIntensity = 0.14 + glow * 0.72;
+    // 3D Hexagonal Matrix lives exclusively in Atelier Lab now
+    if (j.barrier?.group) j.barrier.group.visible = false;
+    if (j.tunnelSpheres) {
+      for (const ts of j.tunnelSpheres) ts.mesh.visible = false;
     }
 
-    for (const s of j.barrier.spheres) {
-      const y = (((s.by + 1.2 + t * 0.0009 * s.speed) % 2.4) - 1.2);
-      s.mesh.position.y = y;
-      s.mesh.position.x = s.bx + Math.sin(t * 0.0008 + s.phase) * 0.09;
-    }
-
-    // Unified single-world camera path (no crossfade cuts!)
-    // Desktop Chapter 01 copy is on left -> frame bottle+plinth right with generous top/bottom margin
-    // Mobile Chapter 01 card sits at bottom -> frame bottle+plinth cleanly in upper half
+    // Unified 2-chapter camera choreography (bottle on plinth -> unscrewed pipette over well)
     const camPosHero = isDesktop
       ? new THREE.Vector3(-0.62, 1.62 + (ptrY - 0.5) * 0.22, 7.45 - orbitU * 0.75)
       : new THREE.Vector3(-0.18, 1.35 + (ptrY - 0.5) * 0.18, 10.6 - orbitU * 1.1);
@@ -1703,7 +1695,6 @@ export function createSerum3DEngine({ onReady, onError } = {}) {
       ? new THREE.Vector3(-0.74, 1.24, 0.0)
       : new THREE.Vector3(-0.18, 0.35, 0.0);
 
-    // Chapter 02 copy is on right -> frame bottle neck + lifted pipette + falling droplet + well on left
     const camPosWell = isDesktop
       ? new THREE.Vector3(1.12, 2.15, 7.55)
       : new THREE.Vector3(0.18, 1.95, 9.8);
@@ -1711,16 +1702,8 @@ export function createSerum3DEngine({ onReady, onError } = {}) {
       ? new THREE.Vector3(0.95, 1.52, 0.0)
       : new THREE.Vector3(0.18, 0.78, 0.0);
 
-    const camPosBarrier = new THREE.Vector3(
-      j.wellCenter.x + (ptrX - 0.5) * 0.55,
-      -2.45 + (ptrY - 0.5) * 0.35,
-      j.wellCenter.z + (isDesktop ? 3.8 : 5.2) - waveU * 0.75
-    );
-    const camLookBarrier = new THREE.Vector3(j.wellCenter.x, -4.15, j.wellCenter.z);
-
-    const midWeight = smoothstep(0.22, 0.38, p);
-    const camPos = camPosHero.clone().lerp(camPosWell, midWeight).lerp(camPosBarrier, plungeU);
-    const camLook = camLookHero.clone().lerp(camLookWell, midWeight).lerp(camLookBarrier, plungeU);
+    const camPos = camPosHero.clone().lerp(camPosWell, camMix);
+    const camLook = camLookHero.clone().lerp(camLookWell, camMix);
 
     j.cam.position.copy(camPos);
     j.cam.lookAt(camLook);
@@ -1817,10 +1800,12 @@ export function createSerum3DEngine({ onReady, onError } = {}) {
     }
 
     const orbitAngle = dragRotY + (ptrX - 0.5) * 0.35;
-    const camY = lerp(1.18, -1.75, depthRatio) + (ptrY - 0.5) * 0.3 + dragRotX * 0.5;
-    const camDist = lerp(3.9, 4.4, depthRatio);
+    const camY = lerp(1.05, -0.95, depthRatio) + (ptrY - 0.5) * 0.25 + dragRotX * 0.45;
+    const camDist = depthRatio < 0.5
+      ? lerp(4.1, 5.1, depthRatio * 2)
+      : lerp(5.1, 4.4, (depthRatio - 0.5) * 2);
     lw.cam.position.set(Math.sin(orbitAngle) * camDist, camY, Math.cos(orbitAngle) * camDist);
-    lw.cam.lookAt(0, lerp(0.18, -3.15, depthRatio), 0);
+    lw.cam.lookAt(0, lerp(0.18, -1.92, depthRatio), 0);
 
     renderToTarget(lw.scene, lw.cam, canvas, 860);
   }

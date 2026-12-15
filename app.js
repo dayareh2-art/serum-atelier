@@ -1,11 +1,9 @@
 /* =====================================================================
-   SÉRUM — Darkroom Studio Controller
+   SÉRUM — Darkroom Studio Controller (5-Block Restructured Layout)
    - Shared WebGL 3D engine lifecycle & zero-reflow rAF loop
-   - Journey scroll + Studio Light Bar (preset & angle)
-   - 360° Collection with per-card Explode toggle
-   - 4-Interactive Atelier: Explode/X-Ray + SVG Callouts, Le Labo Label,
-     Droplet & Barrier Lab
-   - Routine Builder + Baked Darkroom Thumbnails + Cart & WhatsApp
+   - Compressed 2-Chapter 3D Journey + Synced Studio Light Controls
+   - Unified Flagship Hub (Top 3-Product Strip + 60/40 Explode/Label/Lab)
+   - Instant 50/50 Routine Builder + Baked Darkroom Thumbnails + Cart
    ===================================================================== */
 
 import { createSerum3DEngine } from './three-scenes.js';
@@ -15,10 +13,15 @@ const CATALOG = {
     id: 'serum-01',
     num: '01',
     name: 'Сыворотка № 01',
-    short: 'Сыворотка № 01',
+    titleFull: 'Сыворотка № 01 — Эссенция',
+    desc: 'Ниацинамид 5%, D-пантенол и оливковый сквалан в дымчатом стекле с пипеткой. 30 мл.',
     price: 14500,
     size: '30 мл · Охра',
     vol: '30 ml · pH 5.4',
+    ph: '5.4',
+    visc: '420 мПа·с',
+    glass: '2.4 мм',
+    actives: 'B3 5% · Сквалан',
     img: 'assets/hero.jpg',
     parts: [
       ['Эластомерный колпачок', 'Дозирование 0.05 мл'],
@@ -33,10 +36,15 @@ const CATALOG = {
     id: 'essence-02',
     num: '02',
     name: 'Эссенция № 02',
-    short: 'Эссенция № 02',
+    titleFull: 'Эссенция № 02 — Прикосновение',
+    desc: 'Гидролат шалфея и три молекулы гиалуроновой кислоты под дозатором без липкости. 50 мл.',
     price: 12900,
     size: '50 мл · Шалфей',
     vol: '50 ml · pH 5.2',
+    ph: '5.2',
+    visc: '65 мПа·с',
+    glass: '2.2 мм',
+    actives: 'Шалфей · 3× HA',
     img: 'assets/essence-02.jpg',
     parts: [
       ['Диспенсер-помпа', 'Микродозатор без воздуха'],
@@ -51,10 +59,15 @@ const CATALOG = {
     id: 'cream-03',
     num: '03',
     name: 'Крем № 03',
-    short: 'Крем № 03',
+    titleFull: 'Крем № 03 — Внешний барьер',
+    desc: 'Ламеллярная эмульсия с церамидами NP, скваланом и маслом ши на 12 часов. 50 мл.',
     price: 16200,
     size: '50 мл · Барьер',
     vol: '50 ml · pH 5.5',
+    ph: '5.5',
+    visc: '18 400 мПа·с',
+    glass: '3.2 мм',
+    actives: 'Церамиды NP · Ши',
     img: 'assets/cream-03.jpg',
     parts: [
       ['Крышка-обсидиан', 'Анодированный алюминий'],
@@ -155,21 +168,10 @@ const topbar = document.getElementById('topbar');
 const scrollBar = document.getElementById('scrollBar');
 const ring = document.getElementById('cursorRing');
 const dot = document.getElementById('cursorDot');
-
-const accCanvases = [
-  document.getElementById('accCanvas0'),
-  document.getElementById('accCanvas1'),
-  document.getElementById('accCanvas2'),
-];
 const studyCanvas = document.getElementById('studyCanvas');
 const calloutOverlay = document.getElementById('calloutOverlay');
 
-const CHAPTER_NAMES = [
-  '01 / Эссенция',
-  '02 / Прикосновение',
-  '03 / Глубина',
-  '04 / Внешний барьер',
-];
+const CHAPTER_NAMES = ['01 / Эссенция', '02 / Прикосновение'];
 
 const metrics = {
   vh: window.innerHeight,
@@ -194,18 +196,17 @@ function measureLayout() {
 window.addEventListener('resize', measureLayout, { passive: true });
 measureLayout();
 
-const visible = { journey: true, acc: false, study: false };
+const visible = { journey: true, study: false };
 const visObserver = new IntersectionObserver(
   (entries) => {
     for (const e of entries) {
       if (e.target.id === 'journey') visible.journey = e.isIntersecting;
-      if (e.target.id === 'perspectives') visible.acc = e.isIntersecting;
       if (e.target.id === 'atelier') visible.study = e.isIntersecting;
     }
   },
   { rootMargin: '160px 0px' }
 );
-['journey', 'perspectives', 'atelier'].forEach((id) => {
+['journey', 'atelier'].forEach((id) => {
   const el = document.getElementById(id);
   if (el) visObserver.observe(el);
 });
@@ -251,53 +252,48 @@ if (hasFinePointer) {
 }
 
 const dragState = {
-  'serum-01': { rotY: 0, rotX: 0, targetY: 0, targetX: 0 },
-  'essence-02': { rotY: 0, rotX: 0, targetY: 0, targetX: 0 },
-  'cream-03': { rotY: 0, rotX: 0, targetY: 0, targetX: 0 },
   study: { rotY: 0, rotX: 0, targetY: 0, targetX: 0 },
 };
-
 let studyDragDistance = 0;
 
-document.querySelectorAll('[data-drag-key]').forEach((el) => {
-  const key = el.dataset.dragKey;
+if (studyCanvas) {
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
 
-  el.addEventListener('pointerdown', (e) => {
+  studyCanvas.addEventListener('pointerdown', (e) => {
     dragging = true;
     lastX = e.clientX;
     lastY = e.clientY;
-    if (key === 'study') studyDragDistance = 0;
-    el.classList.add('is-dragging');
+    studyDragDistance = 0;
+    studyCanvas.classList.add('is-dragging');
     try {
-      el.setPointerCapture(e.pointerId);
+      studyCanvas.setPointerCapture(e.pointerId);
     } catch (_) {}
   });
 
-  el.addEventListener('pointermove', (e) => {
+  studyCanvas.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
     lastX = e.clientX;
     lastY = e.clientY;
-    if (key === 'study') studyDragDistance += Math.abs(dx) + Math.abs(dy);
-    dragState[key].targetY += dx * 0.011;
-    dragState[key].targetX = clamp(dragState[key].targetX + dy * 0.006, -0.38, 0.38);
+    studyDragDistance += Math.abs(dx) + Math.abs(dy);
+    dragState.study.targetY += dx * 0.011;
+    dragState.study.targetX = clamp(dragState.study.targetX + dy * 0.006, -0.38, 0.38);
   });
 
   const endDrag = (e) => {
     if (!dragging) return;
     dragging = false;
-    el.classList.remove('is-dragging');
+    studyCanvas.classList.remove('is-dragging');
     try {
-      el.releasePointerCapture(e.pointerId);
+      studyCanvas.releasePointerCapture(e.pointerId);
     } catch (_) {}
   };
-  el.addEventListener('pointerup', endDrag);
-  el.addEventListener('pointercancel', endDrag);
-});
+  studyCanvas.addEventListener('pointerup', endDrag);
+  studyCanvas.addEventListener('pointercancel', endDrag);
+}
 
 /* =====================================================================
    4. SVG ENGINEERING CALLOUT OVERLAY (ZERO REFLOW + DE-OVERLAPPING)
@@ -371,7 +367,7 @@ function updateCalloutSVG(anchors) {
   for (let i = 0; i < list.length; i++) {
     const a = list[i];
     const ax = clamp(a.x, 0.08, 0.92) * CALLOUT_W;
-    const ay = clamp(a.y, 0.10, 0.88) * CALLOUT_H;
+    const ay = clamp(a.y, 0.12, 0.88) * CALLOUT_H;
     const isRight = ax >= CALLOUT_W * 0.5 || (Math.abs(ax - CALLOUT_W * 0.5) < 18 && i % 2 === 1);
     const entry = {
       ax,
@@ -430,7 +426,7 @@ function updateCalloutSVG(anchors) {
 }
 
 /* =====================================================================
-   5. JOURNEY SCROLL, STUDIO LIGHT BAR & MAIN 60FPS LOOP
+   5. 2-CHAPTER JOURNEY SCROLL, SYNCED STUDIO LIGHT & 60FPS LOOP
    ===================================================================== */
 let currentScrollY = window.scrollY;
 let targetJourneyProgress = 0;
@@ -438,7 +434,6 @@ let displayJourneyProgress = 0;
 let lastActiveChapter = -1;
 let lastDepthText = '';
 let lastScrolled = null;
-let currentSlide = 0;
 
 let activeAtelierTab = 'explode';
 let activeStudyProduct = 'serum-01';
@@ -470,9 +465,9 @@ segItems.forEach((btn) => {
   btn.addEventListener('click', () => {
     stopCruise();
     const idx = Number(btn.dataset.jump);
-    const targets = [0.02, 0.34, 0.62, 0.88];
+    const targets = [0.02, 0.86];
     window.scrollTo({
-      top: metrics.journeyTop + metrics.journeyTravel * targets[idx],
+      top: metrics.journeyTop + metrics.journeyTravel * (targets[idx] ?? 0),
       behavior: 'smooth',
     });
   });
@@ -506,7 +501,7 @@ cruiseToggle?.addEventListener('click', () => {
 window.addEventListener('wheel', stopCruise, { passive: true });
 window.addEventListener('touchstart', stopCruise, { passive: true });
 
-// Interactive Studio Light Bar (Hero)
+// Synced Studio Light Controls (Hero Light Bar + Atelier Stage Switcher)
 const lightPresetBtns = Array.from(document.querySelectorAll('[data-light-preset]'));
 const lightAngleSlider = document.getElementById('lightAngleSlider');
 const lightAngleValue = document.getElementById('lightAngleValue');
@@ -514,7 +509,9 @@ const lightAngleValue = document.getElementById('lightAngleValue');
 lightPresetBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     const preset = btn.dataset.lightPreset;
-    lightPresetBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+    lightPresetBtns.forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.lightPreset === preset);
+    });
     engine.setLightPreset?.(preset);
   });
 });
@@ -553,11 +550,8 @@ function tick(t) {
     ? targetJourneyProgress
     : lerp(displayJourneyProgress, targetJourneyProgress, 0.14);
 
-  for (const key of Object.keys(dragState)) {
-    const ds = dragState[key];
-    ds.rotY = lerp(ds.rotY, ds.targetY, 0.14);
-    ds.rotX = lerp(ds.rotX, ds.targetX, 0.14);
-  }
+  dragState.study.rotY = lerp(dragState.study.rotY, dragState.study.targetY, 0.14);
+  dragState.study.rotX = lerp(dragState.study.rotX, dragState.study.targetX, 0.14);
 
   const scrolled = currentScrollY > 24;
   if (scrolled !== lastScrolled) {
@@ -565,11 +559,7 @@ function tick(t) {
     topbar?.classList.toggle('is-scrolled', scrolled);
   }
 
-  let activeIdx = 0;
-  if (displayJourneyProgress >= 0.75) activeIdx = 3;
-  else if (displayJourneyProgress >= 0.50) activeIdx = 2;
-  else if (displayJourneyProgress >= 0.24) activeIdx = 1;
-
+  const activeIdx = displayJourneyProgress >= 0.42 ? 1 : 0;
   if (activeIdx !== lastActiveChapter) {
     lastActiveChapter = activeIdx;
     chapters.forEach((ch, idx) => ch.classList.toggle('is-active', idx === activeIdx));
@@ -577,7 +567,7 @@ function tick(t) {
     if (journeyCode) journeyCode.textContent = `S / 0${activeIdx + 1}`;
   }
 
-  const depthMm = (displayJourneyProgress * 2.8).toFixed(1);
+  const depthMm = (displayJourneyProgress * 0.8).toFixed(1);
   const nextDepthText = `${CHAPTER_NAMES[activeIdx]} · ${depthMm} mm`;
   if (nextDepthText !== lastDepthText) {
     lastDepthText = nextDepthText;
@@ -588,15 +578,6 @@ function tick(t) {
   if (engine.available) {
     if (visible.journey && journeyCanvas) {
       engine.renderJourney?.(journeyCanvas, t, displayJourneyProgress, smoothPtrX, smoothPtrY);
-    }
-
-    if (visible.acc) {
-      const id = PRODUCT_IDS[currentSlide];
-      const canvas = accCanvases[currentSlide];
-      const ds = dragState[id];
-      if (canvas) {
-        engine.renderProduct?.(id, canvas, t, ds.rotY, ds.rotX, smoothPtrX, smoothPtrY);
-      }
     }
 
     if (visible.study && studyCanvas) {
@@ -625,58 +606,7 @@ function tick(t) {
 requestAnimationFrame(tick);
 
 /* =====================================================================
-   6. COLLECTION 360° ACCORDION & PER-CARD EXPLODE
-   ===================================================================== */
-const accCards = Array.from(document.querySelectorAll('.acc-card'));
-const scrubberCount = document.getElementById('scrubberCount');
-const scrubberFill = document.getElementById('scrubberFill');
-const scrubberDot = document.getElementById('scrubberDot');
-const scrubberTrack = document.getElementById('scrubberTrack');
-
-function setSlide(idx) {
-  currentSlide = ((idx % accCards.length) + accCards.length) % accCards.length;
-  accCards.forEach((c, i) => c.classList.toggle('is-active', i === currentSlide));
-  if (scrubberCount) scrubberCount.textContent = `0${currentSlide + 1} / 0${accCards.length}`;
-  const pct = (currentSlide / (accCards.length - 1)) * 100;
-  if (scrubberFill) scrubberFill.style.width = `${pct}%`;
-  if (scrubberDot) scrubberDot.style.left = `${pct}%`;
-  scrubberTrack?.setAttribute('aria-valuenow', String(currentSlide + 1));
-}
-
-accCards.forEach((card, i) => {
-  card.addEventListener('click', (e) => {
-    if (e.target.closest('button') || card.classList.contains('is-active')) return;
-    setSlide(i);
-  });
-});
-
-document.getElementById('prevSlide')?.addEventListener('click', () => setSlide(currentSlide - 1));
-document.getElementById('nextSlide')?.addEventListener('click', () => setSlide(currentSlide + 1));
-scrubberTrack?.addEventListener('click', (e) => {
-  const r = scrubberTrack.getBoundingClientRect();
-  const ratio = clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1);
-  setSlide(Math.round(ratio * (accCards.length - 1)));
-});
-scrubberTrack?.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight') setSlide(currentSlide + 1);
-  if (e.key === 'ArrowLeft') setSlide(currentSlide - 1);
-});
-setSlide(0);
-
-const cardExplodeState = { 'serum-01': false, 'essence-02': false, 'cream-03': false };
-document.querySelectorAll('[data-explode-card]').forEach((btn) => {
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const id = btn.dataset.explodeCard;
-    cardExplodeState[id] = !cardExplodeState[id];
-    const active = cardExplodeState[id];
-    btn.setAttribute('aria-pressed', String(active));
-    engine.setExplode?.(id, active ? 0.9 : 0);
-  });
-});
-
-/* =====================================================================
-   7. INTERACTIVE ATELIER (3 TABS: EXPLODE, LABEL, DROPLET & BARRIER LAB)
+   6. UNIFIED FLAGSHIP ATELIER (TOP STRIP + 60/40 CONSOLE + BUYBAR)
    ===================================================================== */
 const consoleTabs = Array.from(document.querySelectorAll('[data-tab]'));
 const consolePanels = Array.from(document.querySelectorAll('[data-panel-tab]'));
@@ -692,18 +622,28 @@ const xrayToggle = document.getElementById('xrayToggle');
 const xrayStateText = document.getElementById('xrayStateText');
 const partsLedger = document.getElementById('partsLedger');
 
+const dossierPh = document.getElementById('dossierPh');
+const dossierVisc = document.getElementById('dossierVisc');
+const dossierGlass = document.getElementById('dossierGlass');
+const dossierActives = document.getElementById('dossierActives');
+
+const buyProductTitle = document.getElementById('buyProductTitle');
+const buyProductDesc = document.getElementById('buyProductDesc');
+const buyProductPrice = document.getElementById('buyProductPrice');
+const atelierAddCartBtn = document.getElementById('atelierAddCartBtn');
+
 function updateStudyStageChrome() {
   const product = CATALOG[activeStudyProduct];
   if (activeAtelierTab === 'explode') {
     if (studyBadge) studyBadge.textContent = `Конструкция · ${product.name}`;
     if (studyMetric) {
-      studyMetric.textContent = `Разбор ${Math.round(explodeAmount * 100)}%${xrayEnabled ? ' · X-Ray' : ''}`;
+      studyMetric.textContent = `Разбор ${Math.round(explodeAmount * 100)}%${xrayEnabled ? ' · X-Ray' : ' · 360°'}`;
     }
-    if (studyHint) studyHint.textContent = 'Потяните сцену для осмотра со всех сторон';
+    if (studyHint) studyHint.textContent = 'Потяните 3D-сцену в сторону для вращения на 360°';
     stageDropTrigger?.classList.add('is-hidden');
   } else if (activeAtelierTab === 'label') {
     if (studyBadge) studyBadge.textContent = `Этикетка · ${product.name}`;
-    if (studyMetric) studyMetric.textContent = `${labelState.recipient || 'Персонально'} · ${labelState.date}`;
+    if (studyMetric) studyMetric.textContent = `${labelState.recipient || 'Стандарт'} · ${labelState.date}`;
     if (studyHint) studyHint.textContent = 'Поверните флакон, чтобы рассмотреть бумагу в свете';
     stageDropTrigger?.classList.add('is-hidden');
   } else {
@@ -714,10 +654,22 @@ function updateStudyStageChrome() {
   }
 }
 
-function updatePartsLedger() {
-  if (!partsLedger) return;
-  const rows = CATALOG[activeStudyProduct].parts;
-  partsLedger.innerHTML = rows.map(([name, spec]) => `<li><span>${name}</span><span>${spec}</span></li>`).join('');
+function updateActiveProductUI() {
+  const prod = CATALOG[activeStudyProduct];
+  if (partsLedger) {
+    partsLedger.innerHTML = prod.parts
+      .map(([name, spec]) => `<li><span>${name}</span><span>${spec}</span></li>`)
+      .join('');
+  }
+  if (dossierPh) dossierPh.textContent = prod.ph;
+  if (dossierVisc) dossierVisc.textContent = prod.visc;
+  if (dossierGlass) dossierGlass.textContent = prod.glass;
+  if (dossierActives) dossierActives.textContent = prod.actives;
+
+  if (buyProductTitle) buyProductTitle.textContent = prod.titleFull;
+  if (buyProductDesc) buyProductDesc.textContent = prod.desc;
+  if (buyProductPrice) buyProductPrice.textContent = formatKZT(prod.price);
+  if (atelierAddCartBtn) atelierAddCartBtn.dataset.id = prod.id;
 }
 
 function setAtelierTab(tab) {
@@ -745,19 +697,24 @@ consoleTabs.forEach((btn) => {
   btn.addEventListener('click', () => setAtelierTab(btn.dataset.tab));
 });
 
-// Tab 1: Explode & X-Ray
+// Top Strip Formula Selector
 studyProductBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     activeStudyProduct = btn.dataset.studyProduct;
-    studyProductBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+    studyProductBtns.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
     engine.setExplode?.('study', explodeAmount);
     engine.setXRay?.('study', xrayEnabled);
-    updatePartsLedger();
+    updateActiveProductUI();
     updateLabelPreviewUI();
     updateStudyStageChrome();
   });
 });
 
+// Tab 1: Explode & X-Ray
 explodeSlider?.addEventListener('input', () => {
   const pct = Number(explodeSlider.value);
   explodeAmount = pct / 100;
@@ -774,7 +731,7 @@ xrayToggle?.addEventListener('click', () => {
   updateStudyStageChrome();
 });
 
-updatePartsLedger();
+updateActiveProductUI();
 
 // Tab 2: Le Labo Customizer
 const labelRecipientInput = document.getElementById('labelRecipient');
@@ -918,11 +875,9 @@ updateLabMetrics();
 setAtelierTab('explode');
 
 /* =====================================================================
-   8. 3-STEP ROUTINE BUILDER (BAKED DARKROOM THUMBNAILS)
+   7. INSTANT 50/50 ROUTINE BUILDER (BAKED DARKROOM THUMBNAILS)
    ===================================================================== */
 const routineState = { skin: 'Сухая', goal: 'Увлажнение', time: 'Полный день' };
-const rTabs = Array.from(document.querySelectorAll('.builder__tab'));
-const rPanels = Array.from(document.querySelectorAll('.builder__panel'));
 const kitSummary = document.getElementById('kitSummary');
 const kitDesc = document.getElementById('kitDesc');
 const kitVisuals = document.getElementById('kitVisuals');
@@ -937,11 +892,6 @@ function getMatchedKitIds() {
     return ['serum-01', 'cream-03'];
   }
   return ['serum-01', 'essence-02'];
-}
-
-function goStep(n) {
-  rTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.step === String(n)));
-  rPanels.forEach((p) => p.classList.toggle('is-active', p.dataset.panel === String(n)));
 }
 
 function updateKit() {
@@ -980,24 +930,22 @@ function updateKit() {
   }
 }
 
-rTabs.forEach((t) => t.addEventListener('click', () => goStep(t.dataset.step)));
-document.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => goStep(b.dataset.next)));
-document.querySelectorAll('.choice').forEach((btn) => {
+document.querySelectorAll('.routine-chip').forEach((btn) => {
   btn.addEventListener('click', () => {
     routineState[btn.dataset.key] = btn.dataset.val;
-    btn.closest('.choices').querySelectorAll('.choice').forEach((c) => c.classList.remove('is-selected'));
+    btn
+      .closest('.chip-row')
+      ?.querySelectorAll('.routine-chip')
+      .forEach((c) => c.classList.remove('is-selected'));
     btn.classList.add('is-selected');
     updateKit();
   });
 });
-document.getElementById('focusKitBtn')?.addEventListener('click', () => {
-  updateKit();
-  document.getElementById('kitBar')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-});
+
 updateKit();
 
 /* =====================================================================
-   9. AMBIENT AUDIO, CART DRAWER & WHATSAPP CHECKOUT
+   8. AMBIENT AUDIO, CART DRAWER & WHATSAPP CHECKOUT
    ===================================================================== */
 const audioToggle = document.getElementById('audioToggle');
 let audioCtx = null;
@@ -1093,7 +1041,7 @@ function renderCart() {
 
   if (cartItemsEl) {
     if (count === 0) {
-      cartItemsEl.innerHTML = '<p class="cart-empty">Пока пусто. Выберите формулу из коллекции или готовый набор.</p>';
+      cartItemsEl.innerHTML = '<p class="cart-empty">Пока пусто. Выберите формулу в ателье или готовый набор.</p>';
     } else {
       cartItemsEl.innerHTML = Array.from(cart.entries())
         .map(([id, qty]) => {
@@ -1153,13 +1101,12 @@ function renderCart() {
   if (closingWhatsappBtn) closingWhatsappBtn.href = waHref;
 }
 
-document.querySelectorAll('.add-to-cart').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const id = btn.dataset.id;
-    cart.set(id, (cart.get(id) || 0) + 1);
-    renderCart();
-    showToast(`${CATALOG[id].name} — в корзине`);
-  });
+atelierAddCartBtn?.addEventListener('click', () => {
+  const id = atelierAddCartBtn.dataset.id || activeStudyProduct;
+  if (!CATALOG[id]) return;
+  cart.set(id, (cart.get(id) || 0) + 1);
+  renderCart();
+  showToast(`${CATALOG[id].name} — в корзине`);
 });
 
 document.getElementById('addKitBtn')?.addEventListener('click', () => {
