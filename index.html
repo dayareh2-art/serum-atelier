@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SÉRUM — Ателье ухода за кожей | 3D Концепт-проект</title>
-  <meta name="description" content="Интерактивный 3D-концепт бренда ухода за кожей SÉRUM: от матового флакона до клеточного барьера. Three.js, мягкий свет, кроссбраузерность." />
+  <title>SÉRUM — Ателье ухода за кожей · Партия № 042</title>
+  <meta name="description" content="SÉRUM — независимое ателье формул ухода за кожей: трёхуровневая 3D-анатомия флакона, персонализация этикетки и лаборатория кожного барьера." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23110f0d'/%3E%3Cpath d='M16 5.5C16 5.5 23 13.8 23 18.8A7 7 0 1 1 9 18.8C9 13.8 16 5.5 16 5.5Z' fill='%23c99652'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500&family=Noto+Serif:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -13,38 +17,44 @@
     <span class="scroll-progress__bar" id="scrollBar"></span>
   </div>
 
-  <!-- Sculpted custom cursor -->
+  <!-- Precision pointer -->
   <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
   <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 
-  <!-- Soft atmospheric vignette -->
-  <div class="grain" aria-hidden="true"></div>
-
-  <!-- Atelier Top Chrome -->
+  <!-- Quiet Topbar -->
   <header class="topbar" id="topbar">
     <div class="topbar__left">
-      <button class="audio-btn" id="audioToggle" type="button" aria-label="Включить эмбиент-звук" title="Эмбиент-звук">
-        <span class="audio-btn__bars" aria-hidden="true">
-          <i></i><i></i><i></i>
-        </span>
-      </button>
-      <a href="#journey" class="topbar__brand" data-magnetic>SÉRUM</a>
+      <a href="#journey" class="topbar__brand">SÉRUM</a>
+      <span class="topbar__batch">№ 042</span>
     </div>
 
     <nav class="topbar__nav" aria-label="Основная навигация">
-      <a href="#journey" data-magnetic>3D-Путешествие</a>
-      <a href="#perspectives" data-magnetic>Перспективы</a>
-      <a href="#atelier" data-magnetic>Ателье</a>
-      <a href="#routine" data-magnetic>Набор</a>
+      <a href="#journey">Путешествие</a>
+      <a href="#perspectives">Коллекция</a>
+      <a href="#atelier">Ателье</a>
+      <a href="#routine">Набор</a>
     </nav>
 
     <div class="topbar__right">
-      <span class="topbar__tag">3D ATELIER</span>
-      <button class="icon-pill" id="cruiseToggle" type="button" aria-label="Автопрокрутка путешествия" title="Автопрокрутка">
-        <span id="cruiseIcon">▶</span>
+      <button class="icon-btn" id="audioToggle" type="button" aria-label="Включить эмбиент-звук" aria-pressed="false" title="Эмбиент-звук">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 6.2H5.2L8.5 3.3V12.7L5.2 9.8H2.5V6.2Z" />
+          <path class="audio-wave audio-wave--1" d="M11 5.6C11.7 6.3 12 7.1 12 8C12 8.9 11.7 9.7 11 10.4" />
+          <path class="audio-wave audio-wave--2" d="M12.9 3.9C14 5 14.5 6.4 14.5 8C14.5 9.6 14 11 12.9 12.1" />
+        </svg>
       </button>
-      <button class="cart-pill" id="openCartBtn" type="button" data-magnetic aria-label="Открыть корзину">
+      <button class="icon-btn" id="cruiseToggle" type="button" aria-label="Автопрокрутка путешествия" aria-pressed="false" title="Автопрокрутка">
+        <svg class="icon" id="cruisePlayIcon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="5,3.5 12.5,8 5,12.5" />
+        </svg>
+        <svg class="icon is-hidden" id="cruisePauseIcon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5.5" y1="3.5" x2="5.5" y2="12.5" />
+          <line x1="10.5" y1="3.5" x2="10.5" y2="12.5" />
+        </svg>
+      </button>
+      <button class="cart-pill" id="openCartBtn" type="button" aria-label="Открыть корзину">
         <span>Корзина</span>
+        <span class="cart-pill__sep" aria-hidden="true">·</span>
         <span class="cart-pill__count" id="cartCount">00</span>
       </button>
     </div>
@@ -52,203 +62,327 @@
 
   <main>
     <!-- ================================================================
-         1–4. PINNED 4-CHAPTER REAL 3D SCROLL JOURNEY (Three.js PBR)
+         1–4. DARKROOM JOURNEY (Unified Single-World 3D Scroll)
          ================================================================ -->
-    <section class="journey" id="journey" aria-label="3D-путешествие SÉRUM">
+    <section class="journey" id="journey" aria-label="Путешествие SÉRUM">
       <div class="journey__sticky">
-        <div class="journey__dark-veil" id="darkVeil" aria-hidden="true"></div>
-        <div class="journey__hero-glow" id="heroGlow" aria-hidden="true"></div>
+        <div class="journey__frame-lines" aria-hidden="true"></div>
 
         <!-- Unified 3D WebGL Blit Canvas (Chapters 01 -> 04) -->
         <canvas class="journey__canvas" id="journeyCanvas" aria-label="Интерактивная 3D-сцена SÉRUM"></canvas>
 
-        <!-- Automatic static studio fallback ONLY shown if WebGL is unavailable -->
+        <!-- Static fallback when WebGL is unavailable -->
         <div class="webgl-fallback" aria-hidden="true">
           <div class="webgl-fallback__arch">
-            <img src="assets/hero.jpg" alt="Флакон SÉRUM на травертине" />
+            <img src="assets/hero.jpg" alt="Флакон SÉRUM на каменном постаменте" />
           </div>
         </div>
 
-        <div class="edge-label" id="edgeLabel" aria-hidden="true">НИЖЕ ПОВЕРХНОСТИ · SÉRUM 3D ATELIER</div>
-        <div class="depth-readout" id="depthReadout" aria-hidden="true">01 / ЭССЕНЦИЯ · 0.0 MM</div>
+        <div class="edge-label" id="edgeLabel" aria-hidden="true">Партия № 042 · Лаборатория Алматы</div>
+        <div class="depth-readout" id="depthReadout" aria-hidden="true">01 / Эссенция · 0.0 mm</div>
 
         <!-- Chapter 01 -->
-        <div class="chapter chapter--left is-active" data-chapter="0">
-          <p class="chapter__kicker"><span class="hairline"></span>01 / ЭССЕНЦИЯ · 3D</p>
-          <p class="chapter__micro">ОДНА КАПЛЯ. НОВЫЙ ВЗГЛЯД.</p>
+        <article class="chapter chapter--left is-active" data-chapter="0">
+          <p class="chapter__kicker"><span class="hairline"></span>01 / Эссенция</p>
           <h1 class="chapter__title">
-            <span class="t-dark">Красота,</span>
-            <span class="t-muted">скрытая<br/>под поверхностью.</span>
+            <span class="t-primary">Красота,</span>
+            <span class="t-secondary">скрытая под поверхностью</span>
           </h1>
           <p class="chapter__desc">
-            Трёхмерный флакон в матовом стекле на травертине. Листайте вниз, чтобы рассмотреть формулу внутри.
+            Тяжёлое дымчатое стекло, тёплая капля сквалана и каменный постамент. Листайте вниз, чтобы проследить путь формулы от пипетки до липидного слоя.
           </p>
           <div class="chapter__actions">
-            <a href="#perspectives" class="btn btn--dark" data-magnetic>
-              <span>Смотреть линейку</span>
-              <span aria-hidden="true">→</span>
+            <a href="#atelier" class="btn btn--accent">
+              <span>Открыть ателье</span>
+              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="8" x2="13" y2="8" />
+                <polyline points="9,4 13,8 9,12" />
+              </svg>
             </a>
+            <a href="#perspectives" class="btn btn--ghost">Коллекция</a>
           </div>
-        </div>
+        </article>
 
         <!-- Chapter 02 -->
-        <div class="chapter chapter--right" data-chapter="1">
-          <p class="chapter__kicker"><span class="hairline"></span>02 / ПРИКОСНОВЕНИЕ · 3D</p>
+        <article class="chapter chapter--right" data-chapter="1">
+          <p class="chapter__kicker"><span class="hairline"></span>02 / Прикосновение</p>
           <h2 class="chapter__title">
-            <span class="t-dark">Одна</span>
-            <span class="t-muted">капля.<br/>Ближе<br/>к сути.</span>
+            <span class="t-primary">Одна капля.</span>
+            <span class="t-accent">Ближе к сути</span>
           </h2>
           <p class="chapter__desc">
-            Стеклянная 3D-пипетка, падающая капля сыворотки и кольца преломления на камне.
+            Анодированный колпачок сходит с резьбы горлышка, пипетка зависает над каменной лункой, а падающая капля оставляет концентрические круги на базальте.
           </p>
-        </div>
-
-        <div class="center-whisper" id="centerWhisper" aria-hidden="true">МИР ПОД ПОВЕРХНОСТЬЮ</div>
+        </article>
 
         <!-- Chapter 03 -->
-        <div class="chapter chapter--left chapter--light" data-chapter="2">
-          <p class="chapter__kicker"><span class="hairline"></span>03 / ГЛУБИНА · 3D</p>
+        <article class="chapter chapter--left" data-chapter="2">
+          <p class="chapter__kicker"><span class="hairline"></span>03 / Глубина</p>
           <h2 class="chapter__title">
-            <span class="t-ivory">За гранью</span>
-            <span class="t-ochre">поверхности.</span>
+            <span class="t-primary">За гранью</span>
+            <span class="t-accent">поверхности</span>
           </h2>
           <p class="chapter__desc">
-            Объёмный пролёт сквозь роговой слой. Ниацинамид 5% и оливковый сквалан заполняют межклеточное пространство.
+            Погружение на 1.4 мм сквозь роговой слой. Ниацинамид 5% и оливковый сквалан заполняют межклеточное пространство между корнеоцитами.
           </p>
-        </div>
+        </article>
 
         <!-- Chapter 04 -->
-        <div class="chapter chapter--left chapter--light" data-chapter="3">
-          <p class="chapter__kicker"><span class="hairline"></span>04 / ВНЕШНИЙ БАРЬЕР · 3D</p>
+        <article class="chapter chapter--right" data-chapter="3">
+          <p class="chapter__kicker"><span class="hairline"></span>04 / Внешний барьер</p>
           <h2 class="chapter__title">
-            <span class="t-ivory">Мир</span>
-            <span class="t-ochre">в тонких<br/>деталях.</span>
+            <span class="t-primary">Мир в тонких</span>
+            <span class="t-accent">деталях</span>
           </h2>
           <p class="chapter__desc">
-            Волна церамидов и экстракта шалфея подсвечивает барьер и удерживает влагу до 12 часов.
+            На глубине 2.8 мм волна церамидов и экстракта шалфея укрепляет липидный каркас и удерживает влагу до 12 часов.
           </p>
-        </div>
+        </article>
 
-        <!-- Bottom Journey Micro-Chrome Bar -->
+        <!-- Interactive Studio Light Bar + Journey Chrome Footer -->
         <div class="journey__footer">
-          <span class="journey__hint" id="journeyHint">Листайте вниз · 4 3D-главы</span>
-          <div class="seg-bar" role="tablist" aria-label="Главы путешествия">
-            <button class="seg-bar__item is-active" type="button" data-jump="0" aria-label="Глава 1: Эссенция"></button>
-            <button class="seg-bar__item" type="button" data-jump="1" aria-label="Глава 2: Прикосновение"></button>
-            <button class="seg-bar__item" type="button" data-jump="2" aria-label="Глава 3: Глубина"></button>
-            <button class="seg-bar__item" type="button" data-jump="3" aria-label="Глава 4: Барьер"></button>
+          <div class="light-bar" role="group" aria-label="Студийный свет софтбоксов">
+            <span class="light-bar__label">Свет студии</span>
+            <div class="light-bar__presets">
+              <button class="light-chip" type="button" data-light-preset="morning">Утро</button>
+              <button class="light-chip is-active" type="button" data-light-preset="noon">Полдень</button>
+              <button class="light-chip" type="button" data-light-preset="dusk">Вечер</button>
+            </div>
+            <label class="light-angle" for="lightAngleSlider">
+              <span class="light-angle__label">Угол</span>
+              <input id="lightAngleSlider" type="range" min="-180" max="180" step="1" value="28" aria-label="Угол студийного света" />
+              <span class="light-angle__val" id="lightAngleValue">28°</span>
+            </label>
           </div>
-          <span class="journey__code" id="journeyCode">S / 01</span>
+
+          <div class="seg-bar" role="tablist" aria-label="Главы путешествия">
+            <button class="seg-bar__item is-active" type="button" data-jump="0" aria-label="Глава 1: Эссенция">
+              <span>01</span>
+            </button>
+            <button class="seg-bar__item" type="button" data-jump="1" aria-label="Глава 2: Прикосновение">
+              <span>02</span>
+            </button>
+            <button class="seg-bar__item" type="button" data-jump="2" aria-label="Глава 3: Глубина">
+              <span>03</span>
+            </button>
+            <button class="seg-bar__item" type="button" data-jump="3" aria-label="Глава 4: Внешний барьер">
+              <span>04</span>
+            </button>
+          </div>
+
+          <div class="journey__telemetry">
+            <span class="journey__depth-num" id="journeyDepthNum">0.0 mm</span>
+            <span class="journey__code" id="journeyCode">S / 01</span>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ================================================================
-         5. INTERACTIVE 360° 3D ACCORDION ("ТРИ ПЕРСПЕКТИВЫ")
+         5. INTERACTIVE 360° COLLECTION ("КОЛЛЕКЦИЯ")
          ================================================================ -->
     <section class="section perspectives" id="perspectives">
       <div class="container">
-        <div class="persp-head">
+        <div class="section-head">
           <div>
-            <p class="eyebrow"><span class="hairline"></span>ТРИ ПЕРСПЕКТИВЫ · 3D 360°</p>
+            <p class="eyebrow"><span class="hairline"></span>Коллекция формул · 360°</p>
             <h2 class="display-two">
-              <span class="t-dark">Погрузитесь</span>
-              <span class="t-muted">в детали.</span>
+              <span class="t-primary">Три сосуда.</span>
+              <span class="t-secondary">Точная геометрия ухода</span>
             </h2>
           </div>
-          <p class="persp-head__note">
-            Потяните 3D-флакон в сторону, чтобы покрутить его на 360°. Переключайте продукты скраббером ниже.
+          <p class="section-head__note">
+            Потяните 3D-флакон в сторону для вращения на 360° или переключите разбор деталей прямо внутри карточки.
           </p>
         </div>
 
         <div class="accordion" id="accordion">
-          <!-- Slide 1 -->
+          <!-- Card 1: Serum 01 -->
           <article class="acc-card is-active" data-slide="0" data-product-id="serum-01">
             <div class="acc-card__rail" aria-hidden="true">
               <span class="acc-card__rail-num">01</span>
-              <span class="acc-card__rail-title">Эссенция · Сыворотка №01</span>
+              <span class="acc-card__rail-title">Сыворотка № 01</span>
+              <span class="acc-card__rail-vol">30 мл</span>
             </div>
-            <div class="acc-card__stage acc-card__stage--amber">
-              <canvas class="acc-card__canvas is-3d-draggable" id="accCanvas0" data-drag-key="serum-01" aria-label="3D-модель Сыворотки №01"></canvas>
-              <img src="assets/hero.jpg" alt="Сыворотка №01" class="acc-card__fallback" />
+            <div class="acc-card__stage">
+              <canvas class="acc-card__canvas is-3d-draggable" id="accCanvas0" data-drag-key="serum-01" aria-label="3D-модель Сыворотки № 01"></canvas>
+              <img src="assets/hero.jpg" alt="Сыворотка № 01" class="acc-card__fallback" />
               <div class="acc-card__veil"></div>
               <div class="acc-card__content">
                 <div class="acc-card__top">
-                  <div class="acc-card__tags">
-                    <span class="pill-tag">01 / МАТОВОЕ СТЕКЛО · ОХРА</span>
-                    <span class="pill-tag pill-tag--hint">360° · Потяните</span>
+                  <div class="acc-card__meta-head">
+                    <span class="formula-code formula-code--amber">Формула № 01</span>
+                    <span class="formula-sub">Дымчатая охра · 30 мл</span>
                   </div>
-                  <span class="acc-card__price">14 500 ₸</span>
+                  <div class="acc-card__top-actions">
+                    <button class="explode-pill" type="button" data-explode-card="serum-01" aria-pressed="false">
+                      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="5,4 8,1.5 11,4" />
+                        <line x1="8" y1="1.5" x2="8" y2="6" />
+                        <rect x="4.5" y="6.5" width="7" height="3" rx="0.5" />
+                        <polyline points="5,12 8,14.5 11,12" />
+                        <line x1="8" y1="14.5" x2="8" y2="10" />
+                      </svg>
+                      <span>Разобрать</span>
+                    </button>
+                    <span class="acc-card__price">14 500 ₸</span>
+                  </div>
                 </div>
+
                 <div class="acc-card__bottom">
-                  <h3>Сыворотка №01 — Эссенция</h3>
-                  <p>Ниацинамид 5%, пантенол и тёплая капля сквалана. Выравнивает тон и возвращает коже тихий свет. 30 мл.</p>
+                  <h3>Сыворотка № 01 — Эссенция</h3>
+                  <p>Ниацинамид 5%, D-пантенол и оливковый сквалан в толстостенном стекле с боросиликатной пипеткой.</p>
+                  <dl class="dossier-grid">
+                    <div>
+                      <dt>pH</dt>
+                      <dd>5.4</dd>
+                    </div>
+                    <div>
+                      <dt>Вязкость</dt>
+                      <dd>420 мПа·с</dd>
+                    </div>
+                    <div>
+                      <dt>Стекло</dt>
+                      <dd>2.4 мм</dd>
+                    </div>
+                    <div>
+                      <dt>Активы</dt>
+                      <dd>B3 5% · Сквалан</dd>
+                    </div>
+                  </dl>
                   <div class="acc-card__cta">
-                    <button class="btn btn--ivory add-to-cart" type="button" data-id="serum-01" data-magnetic>
+                    <button class="btn btn--accent add-to-cart" type="button" data-id="serum-01">
                       <span>В корзину · 14 500 ₸</span>
                     </button>
+                    <span class="drag-hint">Потяните 360°</span>
                   </div>
                 </div>
               </div>
             </div>
           </article>
 
-          <!-- Slide 2 -->
+          <!-- Card 2: Essence 02 -->
           <article class="acc-card" data-slide="1" data-product-id="essence-02">
             <div class="acc-card__rail" aria-hidden="true">
-              <span class="acc-card__rail-num">02</span>
-              <span class="acc-card__rail-title">Прикосновение · Эссенция №02</span>
+              <span class="acc-card__rail-num acc-card__rail-num--sage">02</span>
+              <span class="acc-card__rail-title">Эссенция № 02</span>
+              <span class="acc-card__rail-vol">50 мл</span>
             </div>
             <div class="acc-card__stage acc-card__stage--sage">
-              <canvas class="acc-card__canvas is-3d-draggable" id="accCanvas1" data-drag-key="essence-02" aria-label="3D-модель Эссенции №02"></canvas>
-              <img src="assets/essence-02.jpg" alt="Эссенция №02" class="acc-card__fallback" />
-              <div class="acc-card__veil acc-card__veil--soft"></div>
+              <canvas class="acc-card__canvas is-3d-draggable" id="accCanvas1" data-drag-key="essence-02" aria-label="3D-модель Эссенции № 02"></canvas>
+              <img src="assets/essence-02.jpg" alt="Эссенция № 02" class="acc-card__fallback" />
+              <div class="acc-card__veil"></div>
               <div class="acc-card__content">
                 <div class="acc-card__top">
-                  <div class="acc-card__tags">
-                    <span class="pill-tag">02 / ШАЛФЕЙНОЕ СТЕКЛО · ВОДА</span>
-                    <span class="pill-tag pill-tag--hint">360° · Потяните</span>
+                  <div class="acc-card__meta-head">
+                    <span class="formula-code formula-code--sage">Формула № 02</span>
+                    <span class="formula-sub">Шалфей · 50 мл</span>
                   </div>
-                  <span class="acc-card__price">12 900 ₸</span>
+                  <div class="acc-card__top-actions">
+                    <button class="explode-pill" type="button" data-explode-card="essence-02" aria-pressed="false">
+                      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="5,4 8,1.5 11,4" />
+                        <line x1="8" y1="1.5" x2="8" y2="6" />
+                        <rect x="4.5" y="6.5" width="7" height="3" rx="0.5" />
+                        <polyline points="5,12 8,14.5 11,12" />
+                        <line x1="8" y1="14.5" x2="8" y2="10" />
+                      </svg>
+                      <span>Разобрать</span>
+                    </button>
+                    <span class="acc-card__price">12 900 ₸</span>
+                  </div>
                 </div>
+
                 <div class="acc-card__bottom">
-                  <h3>Эссенция №02 — Прикосновение</h3>
-                  <p>Экстракт шалфея и гиалуроновая кислота трёх молекул. Ложится как прохладная вода, без липкости. 50 мл.</p>
+                  <h3>Эссенция № 02 — Прикосновение</h3>
+                  <p>Гидролат шалфея и три молекулы гиалуроновой кислоты. Быстрая водная фаза под дозатором без липкости.</p>
+                  <dl class="dossier-grid">
+                    <div>
+                      <dt>pH</dt>
+                      <dd>5.2</dd>
+                    </div>
+                    <div>
+                      <dt>Вязкость</dt>
+                      <dd>65 мПа·с</dd>
+                    </div>
+                    <div>
+                      <dt>Стекло</dt>
+                      <dd>2.2 мм</dd>
+                    </div>
+                    <div>
+                      <dt>Активы</dt>
+                      <dd>Шалфей · 3× HA</dd>
+                    </div>
+                  </dl>
                   <div class="acc-card__cta">
-                    <button class="btn btn--ivory add-to-cart" type="button" data-id="essence-02" data-magnetic>
+                    <button class="btn btn--ivory add-to-cart" type="button" data-id="essence-02">
                       <span>В корзину · 12 900 ₸</span>
                     </button>
+                    <span class="drag-hint">Потяните 360°</span>
                   </div>
                 </div>
               </div>
             </div>
           </article>
 
-          <!-- Slide 3 -->
+          <!-- Card 3: Cream 03 -->
           <article class="acc-card" data-slide="2" data-product-id="cream-03">
             <div class="acc-card__rail" aria-hidden="true">
               <span class="acc-card__rail-num">03</span>
-              <span class="acc-card__rail-title">Барьер · Крем №03</span>
+              <span class="acc-card__rail-title">Крем № 03</span>
+              <span class="acc-card__rail-vol">50 мл</span>
             </div>
-            <div class="acc-card__stage acc-card__stage--ivory">
-              <canvas class="acc-card__canvas is-3d-draggable" id="accCanvas2" data-drag-key="cream-03" aria-label="3D-модель Крема №03"></canvas>
-              <img src="assets/cream-03.jpg" alt="Крем №03" class="acc-card__fallback" />
+            <div class="acc-card__stage">
+              <canvas class="acc-card__canvas is-3d-draggable" id="accCanvas2" data-drag-key="cream-03" aria-label="3D-модель Крема № 03"></canvas>
+              <img src="assets/cream-03.jpg" alt="Крем № 03" class="acc-card__fallback" />
               <div class="acc-card__veil"></div>
               <div class="acc-card__content">
                 <div class="acc-card__top">
-                  <div class="acc-card__tags">
-                    <span class="pill-tag">03 / ТЯЖЁЛОЕ СТЕКЛО · БАРЬЕР</span>
-                    <span class="pill-tag pill-tag--hint">360° · Потяните</span>
+                  <div class="acc-card__meta-head">
+                    <span class="formula-code">Формула № 03</span>
+                    <span class="formula-sub">Тяжёлый флинт · 50 мл</span>
                   </div>
-                  <span class="acc-card__price">16 200 ₸</span>
+                  <div class="acc-card__top-actions">
+                    <button class="explode-pill" type="button" data-explode-card="cream-03" aria-pressed="false">
+                      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="5,4 8,1.5 11,4" />
+                        <line x1="8" y1="1.5" x2="8" y2="6" />
+                        <rect x="4.5" y="6.5" width="7" height="3" rx="0.5" />
+                        <polyline points="5,12 8,14.5 11,12" />
+                        <line x1="8" y1="14.5" x2="8" y2="10" />
+                      </svg>
+                      <span>Разобрать</span>
+                    </button>
+                    <span class="acc-card__price">16 200 ₸</span>
+                  </div>
                 </div>
+
                 <div class="acc-card__bottom">
-                  <h3>Крем №03 — Внешний барьер</h3>
-                  <p>Церамиды NP, оливковый сквалан и масло ши. Запечатывает влагу внутри рогового слоя на 12 часов. 50 мл.</p>
+                  <h3>Крем № 03 — Внешний барьер</h3>
+                  <p>Ламеллярная эмульсия с церамидами NP, скваланом и маслом ши. Запечатывает влагу в роговом слое на 12 часов.</p>
+                  <dl class="dossier-grid">
+                    <div>
+                      <dt>pH</dt>
+                      <dd>5.5</dd>
+                    </div>
+                    <div>
+                      <dt>Вязкость</dt>
+                      <dd>18 400 мПа·с</dd>
+                    </div>
+                    <div>
+                      <dt>Стекло</dt>
+                      <dd>3.2 мм</dd>
+                    </div>
+                    <div>
+                      <dt>Активы</dt>
+                      <dd>Церамиды NP · Ши</dd>
+                    </div>
+                  </dl>
                   <div class="acc-card__cta">
-                    <button class="btn btn--ivory add-to-cart" type="button" data-id="cream-03" data-magnetic>
+                    <button class="btn btn--accent add-to-cart" type="button" data-id="cream-03">
                       <span>В корзину · 16 200 ₸</span>
                     </button>
+                    <span class="drag-hint">Потяните 360°</span>
                   </div>
                 </div>
               </div>
@@ -256,7 +390,7 @@
           </article>
         </div>
 
-        <!-- Custom Hairline Scrubber Bar -->
+        <!-- Scrubber Bar -->
         <div class="scrubber">
           <span class="scrubber__count" id="scrubberCount">01 / 03</span>
           <div class="scrubber__track" id="scrubberTrack" role="slider" aria-label="Выбор продукта" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" tabindex="0">
@@ -264,96 +398,232 @@
             <span class="scrubber__dot" id="scrubberDot"></span>
           </div>
           <div class="scrubber__arrows">
-            <button class="arrow-btn" id="prevSlide" type="button" aria-label="Предыдущий продукт">←</button>
-            <button class="arrow-btn" id="nextSlide" type="button" aria-label="Следующий продукт">→</button>
+            <button class="arrow-btn" id="prevSlide" type="button" aria-label="Предыдущий продукт">
+              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="13" y1="8" x2="3" y2="8" />
+                <polyline points="7,4 3,8 7,12" />
+              </svg>
+            </button>
+            <button class="arrow-btn" id="nextSlide" type="button" aria-label="Следующий продукт">
+              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="8" x2="13" y2="8" />
+                <polyline points="9,4 13,8 9,12" />
+              </svg>
+            </button>
           </div>
-        </div>
-
-        <div class="band-footer">
-          <a href="#atelier" class="band-footer__link" data-magnetic>— ПЕРЕЙТИ В АТЕЛЬЕ</a>
-          <div class="band-footer__dots" aria-hidden="true">
-            <i class="is-on"></i><i class="is-on"></i><i></i><i></i>
-          </div>
-          <span class="band-footer__code">S / 02</span>
         </div>
       </div>
     </section>
 
     <!-- ================================================================
-         6. INSIDE THE ATELIER — 3D SPLIT STUDY MODULE
+         6. INTERACTIVE ATELIER — 4-INTERACTIVE CENTERPIECE
          ================================================================ -->
     <section class="section atelier" id="atelier">
       <div class="container">
-        <div class="atelier-intro">
+        <div class="section-head">
           <div>
-            <p class="eyebrow"><span class="hairline"></span>ВНУТРИ АТЕЛЬЕ</p>
+            <p class="eyebrow"><span class="hairline"></span>Ателье · Интерактивный разбор</p>
             <h2 class="display-two">
-              <span class="t-dark">Красота сверху.</span>
-              <span class="t-muted">Мир внутри.</span>
+              <span class="t-primary">Конструкция, этикетка</span>
+              <span class="t-secondary">и живая капля</span>
             </h2>
           </div>
-          <p class="atelier-intro__copy">
-            От первой капли на стекле до клеточного слоя кожи. Наведите на главу или покрутите 3D-сцену слева.
+          <p class="section-head__note">
+            Разберите сосуд по узлам, подпишите хлопковую этикетку вручную или выпустите каплю в симуляторе липидного барьера.
           </p>
         </div>
 
         <div class="study-grid">
+          <!-- Left Sticky 3D Darkroom Stage + SVG Leader Overlay -->
           <div class="study-frame">
             <div class="study-frame__inner" id="studyViewport">
-              <canvas class="study-frame__canvas is-3d-draggable" id="studyCanvas" data-drag-key="study" aria-label="Интерактивная 3D-витрина"></canvas>
+              <canvas class="study-frame__canvas is-3d-draggable" id="studyCanvas" data-drag-key="study" aria-label="Интерактивная 3D-витрина ателье"></canvas>
+              <svg class="study-callouts" id="calloutOverlay" viewBox="0 0 600 690" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
               <img src="assets/hero.jpg" alt="Этюд флакона SÉRUM" class="study-frame__fallback" />
-              <div class="study-frame__caption">
-                <span id="studyBadge">ГЛАВА 01 · 3D ЭССЕНЦИЯ</span>
-                <span id="studyMetric">pH 5.4 · Потяните 360°</span>
+
+              <div class="study-frame__top">
+                <span class="study-frame__tag" id="studyBadge">Конструкция · Сыворотка № 01</span>
+                <span class="study-frame__tag study-frame__tag--muted" id="studyMetric">Разбор 0% · Потяните 360°</span>
+              </div>
+
+              <div class="study-frame__bottom">
+                <span class="study-frame__hint" id="studyHint">Потяните сцену для осмотра со всех сторон</span>
+                <button class="study-drop-trigger is-hidden" id="stageDropTrigger" type="button">
+                  <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 2.2C8 2.2 12.2 7 12.2 10A4.2 4.2 0 1 1 3.8 10C3.8 7 8 2.2 8 2.2Z" />
+                  </svg>
+                  <span>Нажмите на сцену или сюда для капли</span>
+                </button>
               </div>
             </div>
           </div>
 
-          <div class="study-panel">
-            <p class="eyebrow"><span class="hairline"></span>ИССЛЕДОВАНИЕ SÉRUM / № 01</p>
-            <h3 class="study-panel__title">
-              Взгляните чуть<br/><em>глубже</em> поверхности.
-            </h3>
-            <p class="study-panel__lead">
-              Наведите или нажмите на любую главу — 3D-витрина слева переключится в реальном времени на её модель и свет.
-            </p>
+          <!-- Right Console (3 Interactive Tabs) -->
+          <div class="atelier-console">
+            <div class="console-tabs" role="tablist" aria-label="Режимы ателье">
+              <button class="console-tab is-active" type="button" role="tab" aria-selected="true" data-tab="explode" id="tabExplode">
+                <span class="console-tab__num">01</span>
+                <span>Конструкция</span>
+              </button>
+              <button class="console-tab" type="button" role="tab" aria-selected="false" data-tab="label" id="tabLabel">
+                <span class="console-tab__num">02</span>
+                <span>Этикетка</span>
+              </button>
+              <button class="console-tab" type="button" role="tab" aria-selected="false" data-tab="lab" id="tabLab">
+                <span class="console-tab__num">03</span>
+                <span>Лаборатория</span>
+              </button>
+            </div>
 
-            <ul class="chapter-list" id="chapterList">
-              <li class="chapter-list__item is-active" data-study="0">
-                <button type="button">
-                  <span class="chapter-list__num">Глава 01</span>
-                  <span class="chapter-list__name">Эссенция — 3D-флакон и матовое стекло</span>
-                  <span class="chapter-list__arrow">→</span>
-                </button>
-              </li>
-              <li class="chapter-list__item" data-study="1">
-                <button type="button">
-                  <span class="chapter-list__num">Глава 02</span>
-                  <span class="chapter-list__name">Прикосновение — 3D-пипетка и капля сквалана</span>
-                  <span class="chapter-list__arrow">→</span>
-                </button>
-              </li>
-              <li class="chapter-list__item" data-study="2">
-                <button type="button">
-                  <span class="chapter-list__num">Глава 03</span>
-                  <span class="chapter-list__name">Барьер — 3D-структура корнеоцитов</span>
-                  <span class="chapter-list__arrow">→</span>
-                </button>
-              </li>
-            </ul>
+            <!-- Tab 1: Explode & X-Ray CAD Inspection -->
+            <div class="console-panel is-active" role="tabpanel" aria-labelledby="tabExplode" data-panel-tab="explode">
+              <div class="console-block">
+                <span class="console-label">Сосуд для осмотра</span>
+                <div class="product-switch" role="group" aria-label="Выбор продукта">
+                  <button class="product-switch__btn is-active" type="button" data-study-product="serum-01">№ 01 Сыворотка</button>
+                  <button class="product-switch__btn" type="button" data-study-product="essence-02">№ 02 Эссенция</button>
+                  <button class="product-switch__btn" type="button" data-study-product="cream-03">№ 03 Крем</button>
+                </div>
+              </div>
 
-            <div class="study-specs">
-              <div>
-                <strong>0%</strong>
-                <span>отдушек и силиконов</span>
+              <div class="console-block">
+                <div class="slider-head">
+                  <label class="console-label" for="explodeSlider">Разбор конструкции</label>
+                  <span class="mono-val" id="explodeValue">0%</span>
+                </div>
+                <input class="range-input" id="explodeSlider" type="range" min="0" max="100" step="1" value="0" />
+                <div class="range-scale">
+                  <span>Собрано</span>
+                  <span>По резьбе</span>
+                  <span>Полный разбор</span>
+                </div>
               </div>
-              <div>
-                <strong>5%</strong>
-                <span>ниацинамид USP</span>
+
+              <div class="console-block console-block--row">
+                <div>
+                  <span class="console-label">Срез стекла X-Ray</span>
+                  <p class="console-sub">Просвечивает толщу дымчатого стекла и открывает внутренний капилляр</p>
+                </div>
+                <button class="toggle-btn" id="xrayToggle" type="button" aria-pressed="false">
+                  <span class="toggle-btn__track" aria-hidden="true"><span class="toggle-btn__thumb"></span></span>
+                  <span id="xrayStateText">Выкл</span>
+                </button>
               </div>
-              <div>
-                <strong>12 ч</strong>
-                <span>удержание влаги</span>
+
+              <div class="console-block">
+                <span class="console-label">Активные узлы модели</span>
+                <ul class="parts-ledger" id="partsLedger">
+                  <li><span>Коллаж пипетки</span><span>Боросиликат · 1.2 мм</span></li>
+                  <li><span>Кольцо горлышка</span><span>Латунь · 1.8 мм</span></li>
+                  <li><span>Резьба</span><span>Винтовой шаг DIN 18</span></li>
+                  <li><span>Корпус</span><span>Дымчатое стекло</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Tab 2: Le Labo Custom Cotton Paper Label -->
+            <div class="console-panel" role="tabpanel" aria-labelledby="tabLabel" data-panel-tab="label">
+              <div class="console-block">
+                <label class="console-label" for="labelRecipient">Для кого (до 22 символов)</label>
+                <input class="text-input" id="labelRecipient" type="text" maxlength="22" placeholder="Айгерим" value="Айгерим" autocomplete="off" />
+                <div class="preset-chips" aria-label="Быстрые подписи">
+                  <button class="preset-chip is-active" type="button" data-recipient-preset="Айгерим">Айгерим</button>
+                  <button class="preset-chip" type="button" data-recipient-preset="Для Алии">Для Алии</button>
+                  <button class="preset-chip" type="button" data-recipient-preset="Марату">Марату</button>
+                  <button class="preset-chip" type="button" data-recipient-preset="Утренний ритуал">Утренний ритуал</button>
+                </div>
+              </div>
+
+              <div class="console-block">
+                <label class="console-label" for="labelDate">Дата и город розлива</label>
+                <input class="text-input" id="labelDate" type="text" maxlength="24" placeholder="15.12 · Алматы" value="15.12 · Алматы" autocomplete="off" />
+              </div>
+
+              <div class="console-block">
+                <span class="console-label">Предпросмотр хлопковой этикетки</span>
+                <div class="cotton-preview" id="cottonPreview">
+                  <div class="cotton-preview__head">
+                    <span>SÉRUM</span>
+                    <span>ПАРТИЯ 042</span>
+                  </div>
+                  <div class="cotton-preview__mid">
+                    <strong id="previewFormula">Сыворотка № 01</strong>
+                    <span id="previewVolume">30 ml · pH 5.4</span>
+                  </div>
+                  <div class="cotton-preview__foot">
+                    <div>
+                      <span class="cotton-preview__key">ДЛЯ:</span>
+                      <span class="cotton-preview__val" id="previewRecipient">Айгерим</span>
+                    </div>
+                    <span class="cotton-preview__date" id="previewDate">15.12 · Алматы</span>
+                  </div>
+                </div>
+                <p class="console-sub">Надпись обновляется на 3D-флаконе в реальном времени и сохраняется в корзине и заказе.</p>
+              </div>
+            </div>
+
+            <!-- Tab 3: Droplet & Barrier Lab -->
+            <div class="console-panel" role="tabpanel" aria-labelledby="tabLab" data-panel-tab="lab">
+              <div class="console-block console-block--row">
+                <div>
+                  <span class="console-label">Симулятор капли</span>
+                  <p class="console-sub">Запустите каплю с кончика пипетки или кликните прямо по 3D-сцене слева</p>
+                </div>
+                <button class="btn btn--accent btn--sm" id="triggerDropBtn" type="button">
+                  <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 2.2C8 2.2 12.2 7 12.2 10A4.2 4.2 0 1 1 3.8 10C3.8 7 8 2.2 8 2.2Z" />
+                  </svg>
+                  <span>Выпустить каплю</span>
+                </button>
+              </div>
+
+              <div class="lab-sliders">
+                <div class="lab-slider">
+                  <div class="slider-head">
+                    <label class="console-label" for="labDepth">Глубина проникновения</label>
+                    <span class="mono-val" id="labDepthVal">1.4 мм</span>
+                  </div>
+                  <input class="range-input" id="labDepth" type="range" min="0" max="2.8" step="0.1" value="1.4" />
+                </div>
+
+                <div class="lab-slider">
+                  <div class="slider-head">
+                    <label class="console-label" for="labNiacinamide">Ниацинамид USP</label>
+                    <span class="mono-val" id="labNiacinamideVal">5.0%</span>
+                  </div>
+                  <input class="range-input" id="labNiacinamide" type="range" min="0" max="10" step="0.5" value="5" />
+                </div>
+
+                <div class="lab-slider">
+                  <div class="slider-head">
+                    <label class="console-label" for="labSqualane">Оливковый сквалан</label>
+                    <span class="mono-val" id="labSqualaneVal">64%</span>
+                  </div>
+                  <input class="range-input" id="labSqualane" type="range" min="0" max="100" step="1" value="64" />
+                </div>
+
+                <div class="lab-slider">
+                  <div class="slider-head">
+                    <label class="console-label" for="labCeramides">Церамиды NP</label>
+                    <span class="mono-val" id="labCeramidesVal">72%</span>
+                  </div>
+                  <input class="range-input" id="labCeramides" type="range" min="0" max="100" step="1" value="72" />
+                </div>
+              </div>
+
+              <div class="lab-metrics">
+                <div class="lab-metric">
+                  <span>Индекс барьера</span>
+                  <strong id="metricBarrier">88%</strong>
+                </div>
+                <div class="lab-metric">
+                  <span>Удержание влаги</span>
+                  <strong id="metricHydration">11.4 ч</strong>
+                </div>
+                <div class="lab-metric">
+                  <span>Впитывание</span>
+                  <strong id="metricAbsorption">24 с</strong>
+                </div>
               </div>
             </div>
           </div>
@@ -362,28 +632,28 @@
     </section>
 
     <!-- ================================================================
-         7. ПОДБОР РУТИНЫ (3 ШАГА) С ФОТО КАРТОЧКАМИ НАБОРА + ОТЗЫВЫ
+         7. ROUTINE BUILDER + APOTHECARY LEDGER + REVIEWS
          ================================================================ -->
     <section class="section routine-section" id="routine">
       <div class="container">
-        <div class="persp-head">
+        <div class="section-head">
           <div>
-            <p class="eyebrow"><span class="hairline"></span>ПОДБОР РУТИНЫ · 3 ШАГА</p>
+            <p class="eyebrow"><span class="hairline"></span>Подбор рутины · 3 шага</p>
             <h2 class="display-two">
-              <span class="t-dark">Ваш набор</span>
-              <span class="t-muted">за минуту.</span>
+              <span class="t-primary">Ваш набор</span>
+              <span class="t-secondary">под состояние кожи</span>
             </h2>
           </div>
-          <p class="persp-head__note">
-            Отметьте тип кожи, цель и ритм дня — ниже сразу соберётся визуальный набор с фотографиями и скидкой 10%.
+          <p class="section-head__note">
+            Выберите тип кожи, задачу и время дня. Миниатюры ниже рендерятся прямо из 3D-сцены с вашей персональной этикеткой.
           </p>
         </div>
 
         <div class="builder" id="routineBuilder">
           <div class="builder__tabs" role="tablist">
-            <button class="builder__tab is-active" type="button" data-step="1"><em>01</em> Тип кожи</button>
-            <button class="builder__tab" type="button" data-step="2"><em>02</em> Цель</button>
-            <button class="builder__tab" type="button" data-step="3"><em>03</em> Ритм</button>
+            <button class="builder__tab is-active" type="button" data-step="1"><span>01</span> Тип кожи</button>
+            <button class="builder__tab" type="button" data-step="2"><span>02</span> Цель</button>
+            <button class="builder__tab" type="button" data-step="3"><span>03</span> Ритм</button>
           </div>
 
           <div class="builder__panel is-active" data-panel="1">
@@ -408,7 +678,7 @@
             </div>
             <div class="builder__nav">
               <span></span>
-              <button class="btn btn--dark" type="button" data-next="2" data-magnetic><span>Далее →</span></button>
+              <button class="btn btn--accent" type="button" data-next="2"><span>Далее</span></button>
             </div>
           </div>
 
@@ -429,8 +699,8 @@
               </button>
             </div>
             <div class="builder__nav">
-              <button class="link-plain" type="button" data-next="1">← Назад</button>
-              <button class="btn btn--dark" type="button" data-next="3" data-magnetic><span>Далее →</span></button>
+              <button class="link-plain" type="button" data-next="1">Назад</button>
+              <button class="btn btn--accent" type="button" data-next="3"><span>Далее</span></button>
             </div>
           </div>
 
@@ -451,17 +721,17 @@
               </button>
             </div>
             <div class="builder__nav">
-              <button class="link-plain" type="button" data-next="2">← Назад</button>
-              <button class="btn btn--dark" type="button" id="focusKitBtn" data-magnetic><span>Собрать набор</span></button>
+              <button class="link-plain" type="button" data-next="2">Назад</button>
+              <button class="btn btn--accent" type="button" id="focusKitBtn"><span>Собрать набор</span></button>
             </div>
           </div>
 
-          <!-- Ready Kit Result with Real Product Photographs -->
+          <!-- Ready Kit Result with Baked Darkroom 3D Renders -->
           <div class="kit-bar" id="kitBar">
             <div class="kit-bar__info">
-              <span class="eyebrow"><span class="hairline"></span>ГОТОВЫЙ НАБОР · −10%</span>
+              <span class="eyebrow"><span class="hairline"></span>Готовый набор · −10%</span>
               <h3 class="kit-bar__title" id="kitSummary">Сухая кожа · Увлажнение · Полный день</h3>
-              <p class="kit-bar__desc" id="kitDesc">Сыворотка №01 + Эссенция №02 + Крем №03 в тёплой бумажной коробке.</p>
+              <p class="kit-bar__desc" id="kitDesc">Сыворотка № 01 + Эссенция № 02 + Крем № 03 в тёмной крафтовой коробке.</p>
               <div class="kit-bar__visuals" id="kitVisuals" aria-label="Состав готового набора"></div>
             </div>
             <div class="kit-bar__cta">
@@ -469,47 +739,105 @@
                 <s id="kitOldPrice">43 600 ₸</s>
                 <strong id="kitNewPrice">39 240 ₸</strong>
               </div>
-              <button class="btn btn--dark" type="button" id="addKitBtn" data-magnetic>
+              <button class="btn btn--accent" type="button" id="addKitBtn">
                 <span>Добавить набор в корзину</span>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Quiet editorial reviews -->
+        <!-- Apothecary Formulation Ledger -->
+        <div class="ledger-wrap">
+          <div class="ledger-head">
+            <p class="eyebrow"><span class="hairline"></span>Реестр рецептур · Сравнение</p>
+            <span class="ledger-head__code">Партия № 042 · GMP / ISO 22716</span>
+          </div>
+          <div class="ledger-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th scope="col">Формула</th>
+                  <th scope="col" class="is-num">pH</th>
+                  <th scope="col">Основа</th>
+                  <th scope="col" class="is-num">Вязкость</th>
+                  <th scope="col" class="is-num">Толщина стекла</th>
+                  <th scope="col" class="is-num">Объём</th>
+                  <th scope="col">Время дня</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="ledger-row" data-ledger-id="serum-01">
+                  <td>
+                    <span class="ledger-dot ledger-dot--amber" aria-hidden="true"></span>
+                    <span class="ledger-name">Сыворотка № 01</span>
+                  </td>
+                  <td class="is-num">5.4</td>
+                  <td>Ниацинамид 5% · Сквалан</td>
+                  <td class="is-num">420 мПа·с</td>
+                  <td class="is-num">2.4 мм</td>
+                  <td class="is-num">30 мл</td>
+                  <td>Утро и вечер</td>
+                </tr>
+                <tr class="ledger-row" data-ledger-id="essence-02">
+                  <td>
+                    <span class="ledger-dot ledger-dot--sage" aria-hidden="true"></span>
+                    <span class="ledger-name">Эссенция № 02</span>
+                  </td>
+                  <td class="is-num">5.2</td>
+                  <td>Гидролат шалфея · 3× HA</td>
+                  <td class="is-num">65 мПа·с</td>
+                  <td class="is-num">2.2 мм</td>
+                  <td class="is-num">50 мл</td>
+                  <td>Утро</td>
+                </tr>
+                <tr class="ledger-row" data-ledger-id="cream-03">
+                  <td>
+                    <span class="ledger-dot ledger-dot--ivory" aria-hidden="true"></span>
+                    <span class="ledger-name">Крем № 03</span>
+                  </td>
+                  <td class="is-num">5.5</td>
+                  <td>Церамиды NP · Масло ши</td>
+                  <td class="is-num">18 400 мПа·с</td>
+                  <td class="is-num">3.2 мм</td>
+                  <td class="is-num">50 мл</td>
+                  <td>Вечер</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Editorial Reviews -->
         <div class="reviews-row">
           <blockquote class="review">
-            <span class="review__mark" aria-hidden="true">“</span>
-            <p>Флакон просто приятно держать утром. Через две недели ушла стянутость после воды, кожа выглядит спокойной даже без тона.</p>
-            <div class="review__author">
+            <p>«Тяжёлый стеклянный флакон приятно брать в руку каждое утро. Через две недели ушла стянутость после жёсткой воды, а тон стал ровным без тонального крема»</p>
+            <footer class="review__author">
               <strong>Айгерим, 29</strong>
               <span>Сухая кожа · Алматы</span>
-            </div>
+            </footer>
           </blockquote>
 
           <blockquote class="review">
-            <span class="review__mark" aria-hidden="true">“</span>
-            <p>Наконец-то уход без резких отдушек и липкости. Эссенция №02 ложится как прохладная вода, потом сразу можно выходить.</p>
-            <div class="review__author">
+            <p>«Наконец уход без навязчивых отдушек и липкой плёнки. Эссенция № 02 впитывается за секунды, после неё кожа остаётся спокойной весь день»</p>
+            <footer class="review__author">
               <strong>Дана, 26</strong>
               <span>Комбинированная кожа · Астана</span>
-            </div>
+            </footer>
           </blockquote>
 
           <blockquote class="review">
-            <span class="review__mark" aria-hidden="true">“</span>
-            <p>Брал набор в подарок, в итоге оставил крем себе. Очень честный минимализм — и по текстуре, и по тому, как он стоит на полке.</p>
-            <div class="review__author">
+            <p>«Заказывал набор в подарок с именной этикеткой, в итоге оставил Крем № 03 себе. Выверенный минимализм и в текстуре, и в самом стекле»</p>
+            <footer class="review__author">
               <strong>Марат, 31</strong>
               <span>Чувствительная кожа · Шымкент</span>
-            </div>
+            </footer>
           </blockquote>
         </div>
       </div>
     </section>
 
     <!-- ================================================================
-         8. DEEP OBSIDIAN-OLIVE CLOSING ATELIER & FOOTER
+         8. DARKROOM CLOSING & COLOPHON
          ================================================================ -->
     <footer class="closing" id="closing">
       <div class="closing__rings" aria-hidden="true">
@@ -519,31 +847,29 @@
       </div>
 
       <div class="container closing__inner">
-        <p class="eyebrow eyebrow--light"><span class="hairline"></span>ОФОРМЛЕНИЕ · WHATSAPP ИЛИ КОРЗИНА</p>
+        <p class="eyebrow"><span class="hairline"></span>Оформление · Персональный розлив</p>
         <h2 class="closing__title">
           Ваш ритуал.<br/>
-          <span>Незабываемое<br/>прикосновение.</span>
+          <span>Точное прикосновение</span>
         </h2>
         <p class="closing__lead">
-          Соберём заказ в тёплой текстурной бумаге, добавим мини-пробник эссенции и отправим в день обращения.
+          Подпишем хлопковую этикетку перед отправкой, уложим флаконы в тёмную крафтовую коробку и передадим курьеру в день заказа.
         </p>
 
         <div class="closing__actions">
-          <a class="btn btn--glass" id="whatsappBtn" href="https://wa.me/77000000000?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20%D0%BD%D0%B0%D0%B1%D0%BE%D1%80%20S%C3%89RUM" target="_blank" rel="noopener" data-magnetic>
-            <span>Написать в WhatsApp →</span>
+          <a class="btn btn--accent" id="whatsappBtn" href="https://wa.me/77000000000?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20%D0%BD%D0%B0%D0%B1%D0%BE%D1%80%20S%C3%89RUM" target="_blank" rel="noopener">
+            <span>Написать в WhatsApp</span>
           </a>
-          <button class="btn btn--outline-light" id="openCartBtn2" type="button" data-magnetic>
+          <button class="btn btn--ghost" id="openCartBtn2" type="button">
             <span>Открыть корзину</span>
           </button>
         </div>
 
         <div class="colophon">
-          <div class="colophon__left">
-            <a href="#journey" class="colophon__top" data-magnetic>Наверх ↑</a>
-          </div>
+          <a href="#journey" class="colophon__top">Наверх</a>
           <div class="colophon__right">
             <strong class="colophon__brand">SÉRUM</strong>
-            <p>Независимый бьюти-концепт · Концепт-проект, сделано <strong>systemdfan</strong></p>
+            <p>Ателье ухода за кожей · Партия № 042 · Алматы</p>
           </div>
         </div>
       </div>
@@ -555,17 +881,29 @@
   <aside class="cart-drawer" id="cartDrawer" aria-label="Корзина покупок" aria-hidden="true">
     <div class="cart-drawer__head">
       <h2>Корзина</h2>
-      <button class="cart-drawer__close" id="closeCartBtn" type="button" aria-label="Закрыть корзину">×</button>
+      <button class="cart-drawer__close" id="closeCartBtn" type="button" aria-label="Закрыть корзину">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <line x1="3.5" y1="3.5" x2="12.5" y2="12.5" />
+          <line x1="12.5" y1="3.5" x2="3.5" y2="12.5" />
+        </svg>
+      </button>
     </div>
+
+    <div class="cart-drawer__label-note" id="cartLabelNote">
+      <span>Этикетка:</span>
+      <strong id="cartLabelPreview">Айгерим · 15.12 · Алматы</strong>
+    </div>
+
     <div class="cart-drawer__body" id="cartItems">
-      <p class="cart-empty">Пока пусто. Выберите формулу из перспективы или готовый набор.</p>
+      <p class="cart-empty">Пока пусто. Выберите формулу из коллекции или готовый набор.</p>
     </div>
+
     <div class="cart-drawer__foot">
       <div class="cart-total">
         <span>Итого</span>
         <strong id="cartTotal">0 ₸</strong>
       </div>
-      <a class="btn btn--dark btn--full" id="cartWhatsappBtn" href="#" target="_blank" rel="noopener">
+      <a class="btn btn--accent btn--full" id="cartWhatsappBtn" href="#" target="_blank" rel="noopener">
         <span>Оформить в WhatsApp</span>
       </a>
     </div>
